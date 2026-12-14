@@ -1,0 +1,36 @@
+@import "bootstrap/dist/css/bootstrap.min.css";
+
+body {
+    background-color: #f8f9fa;
+}
+
+.book-cover-thumb {
+    width: 56px;
+    height: 76px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.book-cover-card {
+    width: 100%;
+    height: 260px;
+    object-fit: contain;
+    background-color: #f1f3f5;
+    padding: 8px;
+    transition: background-color 150ms ease, opacity 150ms ease;
+}
+
+a:hover .book-cover-card,
+a:focus-visible .book-cover-card {
+    background-color: #e9ecef;
+    opacity: 0.94;
+}
+
+.developer-photo {
+    width: 100%;
+    max-width: 220px;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: 10px;
+}
