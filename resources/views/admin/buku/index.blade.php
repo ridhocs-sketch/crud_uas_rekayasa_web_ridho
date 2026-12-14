@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', 'Kelola Data Buku Perpustakaan')
 
@@ -15,7 +15,7 @@
     </div>
 </div>
 
-<div class="card shadow-sm border-0">
+<div class="card border bg-white">
     <div class="card-body">
         <div class="table-responsive">
             <table class="table table-bordered table-hover align-middle mb-0">
@@ -32,11 +32,24 @@
                 </thead>
                 <tbody>
                     @forelse ($bukus as $buku)
+                        @php
+                            $gambarUrl = null;
+                            if (!empty($buku->gambar)) {
+                                if (file_exists(public_path('uploads/buku/' . $buku->gambar))) {
+                                    $gambarUrl = asset('uploads/buku/' . $buku->gambar);
+                                } elseif (file_exists(public_path('uploads/' . $buku->gambar))) {
+                                    $gambarUrl = asset('uploads/' . $buku->gambar);
+                                }
+                            }
+                        @endphp
                         <tr>
                             <td class="fw-semibold">{{ $buku->id_buku }}</td>
                             <td>
-                                @if ($buku->gambar && file_exists(public_path('uploads/buku/' . $buku->gambar)))
-                                    <img src="{{ asset('uploads/buku/' . $buku->gambar) }}" class="book-cover-thumb" alt="{{ $buku->judul_buku }}">
+                                @if ($gambarUrl)
+                                    <img src="{{ $gambarUrl }}"
+                                         class="book-cover-thumb rounded border"
+                                         style="width: 44px; height: 60px; object-fit: cover;"
+                                         alt="{{ $buku->judul_buku }}">
                                 @else
                                     <span class="text-muted small">Tidak ada</span>
                                 @endif

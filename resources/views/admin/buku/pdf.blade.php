@@ -1,31 +1,95 @@
-@extends('layouts.app')
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Data Buku Perpustakaan</title>
+    <style>
+        body {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 13px;
+            color: #111111;
+            margin: 28px 36px;
+        }
+        h1 {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 0 0 20px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #333333;
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: middle;
+        }
+        th {
+            font-weight: bold;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .cover-img {
+            width: 68px;
+            height: 46px;
+            object-fit: cover;
+            display: block;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Data Buku Perpustakaan</h1>
 
-@section('title', 'Detail Buku')
-
-@section('content')
-<div class="card shadow-sm border-0">
-    <div class="card-header bg-white fw-bold">Detail Data Buku Perpustakaan</div>
-    <div class="card-body">
-        <div class="row g-4">
-            <div class="col-md-3">
-                @if ($buku->gambar && file_exists(public_path('uploads/buku/' . $buku->gambar)))
-                    <img src="{{ asset('uploads/buku/' . $buku->gambar) }}" class="img-fluid rounded border" alt="{{ $buku->judul_buku }}">
-                @else
-                    <div class="bg-light border rounded p-5 text-center text-muted">Tidak ada gambar</div>
-                @endif
-            </div>
-            <div class="col-md-9">
-                <table class="table table-borderless">
-                    <tr><th style="width: 160px;">ID Buku</th><td>: {{ $buku->id_buku }}</td></tr>
-                    <tr><th>Judul Buku</th><td>: {{ $buku->judul_buku }}</td></tr>
-                    <tr><th>Penulis</th><td>: {{ $buku->penulis }}</td></tr>
-                    <tr><th>Penerbit</th><td>: {{ $buku->penerbit }}</td></tr>
-                    <tr><th>Tahun Terbit</th><td>: {{ $buku->tahun_terbit }}</td></tr>
-                </table>
-                <a href="{{ route('admin.buku.index') }}" class="btn btn-secondary btn-sm">Kembali</a>
-                <a href="{{ route('admin.buku.edit', $buku) }}" class="btn btn-warning btn-sm">Edit</a>
-            </div>
-        </div>
-    </div>
-</div>
-@endsection
+    <table>
+        <thead>
+            <tr>
+                <th class="text-center" style="width: 42px;">No</th>
+                <th class="text-center" style="width: 82px;">Gambar</th>
+                <th style="width: 85px;">ID Buku</th>
+                <th>Judul Buku</th>
+                <th>Penulis</th>
+                <th>Penerbit</th>
+                <th class="text-center" style="width: 64px;">Tahun</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($bukus as $index => $item)
+                @php
+                    $imgSrc = null;
+                    if (!empty($item->gambar)) {
+                        foreach (['uploads/buku/' . $item->gambar, 'uploads/' . $item->gambar] as $relPath) {
+                            $fullPath = public_path($relPath);
+                            if (is_file($fullPath)) {
+                                $imgSrc = $fullPath;
+                                break;
+                            }
+                        }
+                    }
+                @endphp
+                <tr>
+                    <td class="text-center">{{ $index + 1 }}</td>
+                    <td class="text-center">
+                        @if ($imgSrc)
+                            <img src="{{ $imgSrc }}" alt="{{ $item->judul_buku }}" class="cover-img">
+                        @else
+                            <span>-</span>
+                        @endif
+                    </td>
+                    <td>{{ $item->id_buku }}</td>
+                    <td>{{ $item->judul_buku }}</td>
+                    <td>{{ $item->penulis }}</td>
+                    <td>{{ $item->penerbit }}</td>
+                    <td class="text-center">{{ $item->tahun_terbit }}</td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="7" class="text-center">Belum ada data buku.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+</body>
+</html>

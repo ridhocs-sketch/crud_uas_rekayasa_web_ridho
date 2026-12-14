@@ -14,7 +14,7 @@ class DatabaseSeeder extends Seeder
         User::updateOrCreate(
             ['username' => 'admin'],
             [
-                'name' => 'Admin Perpustakaan',
+                'name' => 'Admin',
                 'password' => Hash::make('admin123'),
             ]
         );

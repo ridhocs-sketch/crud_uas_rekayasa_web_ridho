@@ -18,6 +18,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 
 // Halaman pengelolaan data CRUD & Export PDF (wajib login)
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [BukuController::class, 'dashboard'])->name('dashboard');
     Route::get('/buku/export-pdf', [BukuController::class, 'exportPdf'])->name('buku.exportPdf');
     Route::resource('buku', BukuController::class);
 });

@@ -9,6 +9,10 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
+        if (Auth::check()) {
+            return redirect()->route('admin.dashboard');
+        }
+
         return view('auth.login');
     }
 
@@ -21,7 +25,9 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-            return redirect()->route('admin.buku.index')->with('success', 'Berhasil login.');
+
+            return redirect()->route('admin.dashboard')
+                ->with('success', 'Berhasil login.');
         }
 
         return back()->withErrors([
@@ -32,9 +38,11 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         Auth::logout();
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('success', 'Berhasil logout.');
+        return redirect()->route('home')
+            ->with('success', 'Berhasil logout.');
     }
 }

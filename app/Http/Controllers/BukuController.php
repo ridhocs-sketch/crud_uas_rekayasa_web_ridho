@@ -55,10 +55,22 @@ class BukuController extends Controller
         return view('public.profil');
     }
 
+    // Halaman Dashboard admin (setelah login)
+    public function dashboard()
+    {
+        $totalBuku = Buku::count();
+        $bukuBergambar = Buku::whereNotNull('gambar')->where('gambar', '!=', '')->count();
+        $tahunTerbaru = Buku::max('tahun_terbit') ?? '-';
+        $bukuTerbaru = Buku::latest()->take(5)->get();
+
+        return view('admin.dashboard', compact('totalBuku', 'bukuBergambar', 'tahunTerbaru', 'bukuTerbaru'));
+    }
+
     // Halaman daftar data CRUD (setelah login)
     public function index()
     {
         $bukus = Buku::latest()->get();
+
         return view('admin.buku.index', compact('bukus'));
     }
 
@@ -118,13 +130,11 @@ class BukuController extends Controller
         ]);
 
         if ($request->hasFile('gambar')) {
+            $this->hapusGambarLama($buku->gambar);
+
             $folder = public_path('uploads/buku');
             if (!file_exists($folder)) {
                 mkdir($folder, 0755, true);
-            }
-
-            if ($buku->gambar && file_exists($folder . DIRECTORY_SEPARATOR . $buku->gambar)) {
-                @unlink($folder . DIRECTORY_SEPARATOR . $buku->gambar);
             }
 
             $file = $request->file('gambar');
@@ -141,13 +151,7 @@ class BukuController extends Controller
 
     public function destroy(Buku $buku)
     {
-        if ($buku->gambar) {
-            $pathGambar = public_path('uploads/buku/' . $buku->gambar);
-            if (file_exists($pathGambar)) {
-                @unlink($pathGambar);
-            }
-        }
-
+        $this->hapusGambarLama($buku->gambar);
         $buku->delete();
 
         return redirect()->route('admin.buku.index')
@@ -157,8 +161,22 @@ class BukuController extends Controller
     public function exportPdf()
     {
         $bukus = Buku::orderBy('id_buku')->get();
-        $pdf = Pdf::loadView('admin.buku.pdf', compact('bukus'))->setPaper('a4', 'landscape');
+        $pdf = Pdf::loadView('admin.buku.pdf', compact('bukus'))->setPaper('a4', 'portrait');
 
-        return $pdf->download('laporan-data-buku-perpustakaan.pdf');
+        return $pdf->stream('laporan-data-buku-perpustakaan.pdf');
+    }
+
+    private function hapusGambarLama(?string $namaFile): void
+    {
+        if (!$namaFile) {
+            return;
+        }
+
+        foreach (['uploads/buku/' . $namaFile, 'uploads/' . $namaFile] as $relPath) {
+            $fullPath = public_path($relPath);
+            if (file_exists($fullPath)) {
+                @unlink($fullPath);
+            }
+        }
     }
 }
